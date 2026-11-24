@@ -794,11 +794,11 @@ impl MarkerTree {
         Self(interner.canonicalize(value))
     }
 
-    /// Deserialize a dependency marker.
+    /// Deserialize a dependency marker, allowing wheel variant markers.
     pub fn deserialize_dependency<'de, D: Deserializer<'de>>(
         deserializer: D,
     ) -> Result<Self, D::Error> {
-        Self::parse_environment(&String::deserialize(deserializer)?).map_err(de::Error::custom)
+        Self::from_str(&String::deserialize(deserializer)?).map_err(de::Error::custom)
     }
 
     /// Parse an environment selector, rejecting wheel variant markers.
@@ -1595,6 +1595,20 @@ impl MarkerTree {
                 }
             })
         })
+    }
+
+    /// Return the dependency marker unless the wheel variant fallback disables it.
+    ///
+    /// Leave already-false markers to the caller. Constraints and overrides have their
+    /// own rules for declarations that were unsatisfiable before variant evaluation.
+    #[must_use]
+    pub fn resolve_dependency_variants(self) -> Option<Self> {
+        let marker = self.resolve_variants_false();
+        if marker != self && marker.is_false() {
+            None
+        } else {
+            Some(marker)
+        }
     }
 
     fn simplify_extras_with_impl(self, is_extra: &impl Fn(&ExtraName) -> bool) -> Self {
@@ -2873,10 +2887,12 @@ mod test {
     #[test]
     fn variant_markers_resolve_to_false() {
         let env = env37();
-        let marker = m("variant_label == '' or variant_label in 'gpu' or '' in variant_label \
+        let marker = m(
+            "variant_label == '' or variant_label in 'gpu' or '' in variant_label \
             or 'nvidia' in variant_namespaces \
             or 'nvidia :: sm_arch' in variant_features \
-            or 'nvidia :: sm_arch :: 89_real' in variant_properties");
+            or 'nvidia :: sm_arch :: 89_real' in variant_properties",
+        );
         let rendered = marker.try_to_string().expect("nonempty marker");
         assert_eq!(m(&rendered), marker);
         assert_eq!(
