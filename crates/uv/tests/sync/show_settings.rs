@@ -376,6 +376,8 @@ fn publish_resolved_settings() -> anyhow::Result<()> {
         .write_str(indoc::indoc! {r#"
         publish-url = "https://test.pypi.org/legacy/"
         trusted-publishing = "never"
+        preview-features = ["pypi-attestations"]
+        attestations = "always"
         check-url = "https://check-user:check-secret@test.pypi.org/simple/"
         keyring-provider = "subprocess"
 
@@ -416,7 +418,9 @@ fn publish_resolved_settings() -> anyhow::Result<()> {
         },
         show_settings: true,
         preview: Preview {
-            flags: [],
+            flags: [
+                PypiAttestations,
+            ],
         },
         python_preference: Managed,
         python_arch: None,
@@ -459,6 +463,7 @@ fn publish_resolved_settings() -> anyhow::Result<()> {
             fragment: None,
         },
         trusted_publishing: Never,
+        attestations: Always,
         keyring_provider: Subprocess,
         check_url: Some(
             Url(
@@ -548,13 +553,16 @@ fn publish_resolved_settings() -> anyhow::Result<()> {
         .arg("--show-settings")
         .arg("--trusted-publishing")
         .arg("always")
+        .args(["--attestations", "automatic"])
         .env(EnvVars::UV_PUBLISH_TOKEN, "publish-secret-token"), @"
     ...
              query: None,
              fragment: None,
          },
     -    trusted_publishing: Never,
+    -    attestations: Always,
     +    trusted_publishing: Always,
+    +    attestations: Automatic,
          keyring_provider: Subprocess,
          check_url: Some(
              Url(
@@ -2922,7 +2930,7 @@ fn resolve_config_file() -> anyhow::Result<()> {
                |
              1 | [project]
                |  ^^^^^^^
-             unknown field `project`, expected one of `required-version`, `system-certs`, `native-tls`, `offline`, `no-cache`, `cache-dir`, `preview`, `preview-features`, `python-preference`, `python-downloads`, `concurrent-downloads`, `concurrent-builds`, `concurrent-installs`, `index`, `proxy-index`, `index-url`, `extra-index-url`, `no-index`, `find-links`, `index-strategy`, `keyring-provider`, `http-proxy`, `https-proxy`, `no-proxy`, `allow-insecure-host`, `resolution`, `prerelease`, `prerelease-package`, `fork-strategy`, `dependency-metadata`, `config-settings`, `config-settings-package`, `no-build-isolation`, `require-build-hashes`, `no-build-isolation-package`, `extra-build-dependencies`, `extra-build-variables`, `exclude-newer`, `exclude-newer-package`, `link-mode`, `compile-bytecode`, `no-sources`, `no-sources-package`, `upgrade`, `upgrade-package`, `reinstall`, `reinstall-package`, `no-build`, `no-build-package`, `no-binary`, `no-binary-package`, `torch-backend`, `python-install-mirror`, `pypy-install-mirror`, `graalpy-install-mirror`, `pyodide-install-mirror`, `python-downloads-json-url`, `publish-url`, `trusted-publishing`, `check-url`, `add-bounds`, `audit`, `pip`, `cache-keys`, `override-dependencies`, `exclude-dependencies`, `constraint-dependencies`, `build-constraint-dependencies`, `environments`, `required-environments`, `minimum-libc-version`, `conflicts`, `workspace`, `sources`, `managed`, `package`, `default-groups`, `dependency-groups`, `dev-dependencies`, `build-backend`
+             unknown field `project`, expected one of `required-version`, `system-certs`, `native-tls`, `offline`, `no-cache`, `cache-dir`, `preview`, `preview-features`, `python-preference`, `python-downloads`, `concurrent-downloads`, `concurrent-builds`, `concurrent-installs`, `index`, `proxy-index`, `index-url`, `extra-index-url`, `no-index`, `find-links`, `index-strategy`, `keyring-provider`, `http-proxy`, `https-proxy`, `no-proxy`, `allow-insecure-host`, `resolution`, `prerelease`, `prerelease-package`, `fork-strategy`, `dependency-metadata`, `config-settings`, `config-settings-package`, `no-build-isolation`, `require-build-hashes`, `no-build-isolation-package`, `extra-build-dependencies`, `extra-build-variables`, `exclude-newer`, `exclude-newer-package`, `link-mode`, `compile-bytecode`, `no-sources`, `no-sources-package`, `upgrade`, `upgrade-package`, `reinstall`, `reinstall-package`, `no-build`, `no-build-package`, `no-binary`, `no-binary-package`, `torch-backend`, `python-install-mirror`, `pypy-install-mirror`, `graalpy-install-mirror`, `pyodide-install-mirror`, `python-downloads-json-url`, `publish-url`, `trusted-publishing`, `attestations`, `check-url`, `add-bounds`, `audit`, `pip`, `cache-keys`, `override-dependencies`, `exclude-dependencies`, `constraint-dependencies`, `build-constraint-dependencies`, `environments`, `required-environments`, `minimum-libc-version`, `conflicts`, `workspace`, `sources`, `managed`, `package`, `default-groups`, `dependency-groups`, `dev-dependencies`, `build-backend`
     "
     );
 
